@@ -1,5 +1,5 @@
 {
-    "version": "v1.0.1",
+    "version": "v1.0.2",
     "firmware_url": "https://raw.githubusercontent.com/ErikCopel/ThirdEarthProject-OTA/main/msp430-firmware.hex",
-    "sha256": "695f36dce4c5821aadd77fd83348edac465ea940065ef7a181b2efea260f1291"
+    "sha256": "607dd5b38cfad8f916cfc717ee0c5915c88108dbab870a980abf49e47b90b819"
 }
