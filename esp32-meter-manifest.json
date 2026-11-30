@@ -1,5 +1,5 @@
 {
-    "version": "v1.0.2",
+    "version": "v1.0.3",
     "firmware_url": "https://raw.githubusercontent.com/ErikCopel/ThirdEarthProject-OTA/main/esp32-meter-firmware.bin",
-    "sha256": "0dc042d3a6423484125232c6d695adebd4bb02b0da1714e6b4fbbf71410c9b3a"
+    "sha256": "9c8d241542a49f57930c7d4c3fdd52bc26cbfd8e39077c869fbc5768e1b75dfd"
 }
