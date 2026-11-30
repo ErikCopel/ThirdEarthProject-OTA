@@ -32,8 +32,8 @@ This repository distributes USB flashing images and over-the-air (OTA) updates f
 
 ## GPIO wiring and communication
 
-[Open the wiring diagram](docs/esp32-meter-wiring.svg)
-[Open the wiring diagram](docs/gateway-wiring.svg)
+![Open the wiring diagram](docs/esp32-meter-wiring.svg)
+![Open the wiring diagram](docs/gateway-wiring.svg)
 
 The UART uses **3.3 V logic, 115200 baud, 8N1**, with a shared signal ground. When the boards have separate power supplies, connect the UART signals and ground and keep the supply rails separate. The gateway communicates wirelessly with the meter. Fit suitable 915 MHz antennas to both radios before operating them.
 
