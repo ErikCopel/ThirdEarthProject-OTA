@@ -1,32 +1,78 @@
-# Gravação de firmware — ThirdEarthProject
+# ThirdEarthProject firmware installation
 
-Este guia descreve o flash do gateway e do medidor ESP32-S3 por USB e a diferença entre firmware parcial e firmware full.
+This repository distributes USB flashing images and over-the-air (OTA) updates for the ESP32-S3 gateway and meter. Use the [ThirdEarthProject source repository](https://github.com/ErikCopel/ThirdEarthProject) to build the firmware or obtain the MSP430FR6047 project and programming image.
 
-## Firmware parcial e firmware full
+## Tools and installation
 
-| Tipo | Conteúdo | Uso principal | Configurações do dispositivo |
+| Tool | When to use it | Official download or guide |
+| --- | --- | --- |
+| ESP-IDF 6.0.x | Build the ESP32-S3 meter and gateway from source. The project build workflow uses the ESP-IDF 6.0 release branch. | [Espressif ESP32-S3 setup guide](https://docs.espressif.com/projects/esp-idf/en/release-v6.0/esp32s3/get-started/#installation) |
+| esptool 5 | Flash the prebuilt ESP32-S3 images over USB. | [Espressif esptool installation guide](https://docs.espressif.com/projects/esptool/en/latest/esp32s3/installation.html) |
+| TI UniFlash | Program and verify an existing MSP430FR6047 image using the board's debug interface. | [TI UniFlash download](https://www.ti.com/tool/UNIFLASH) |
+| TI Code Composer Studio (CCS) | Build and debug the MSP430FR6047 firmware. | [TI CCS downloads](https://www.ti.com/tool/download/CCSTUDIO) |
+
+### ESP-IDF for the gateway and meter
+
+1. Download the ESP-IDF Installation Manager for your operating system from Espressif's setup guide. Run it and select ESP-IDF 6.0.x to install the framework, ESP32-S3 toolchain, and build tools.
+2. Open a terminal with the ESP-IDF environment activated and run `idf.py --version` to check the installed version.
+3. To build from source, open `Firmware/gateway` or `Firmware/esp32` in the source repository and run `idf.py set-target esp32s3` on the initial setup, then `idf.py build`. For the prebuilt images in this repository, install esptool directly using the [USB flashing steps](#prepare-for-usb-flashing).
+
+### TI Code Composer Studio for the MSP430
+
+1. Download and run the CCS installer for your operating system. Select **MSP430 device support** and the debug probe components. The project build uses **CCS 21.0.0** with the **TI MSP430 compiler 21.6.2.LTS**.
+2. Install [MSP430Ware 3.80.14.01](https://www.ti.com/tool/MSP430-SDK) and register its installation directory in CCS product discovery so CCS can find the ultrasonic sensing libraries.
+3. Import `Firmware/MSP430_SRC` from the source repository as an existing CCS project. Select the `SINGLE_TONE` build configuration and build it to produce `MSP430_SRC.out`. For compiler, library, and debug setup details, see the [MSP430 project guide](https://github.com/ErikCopel/ThirdEarthProject/tree/main/Firmware/MSP430_SRC#readme).
+
+### TI UniFlash for the MSP430
+
+1. Download and run the desktop installer for your operating system. Use a release that supports **MSP430FR6047**.
+2. Connect the powered target using the EVM's onboard debug interface or a compatible MSP430 probe. Complete any driver setup prompted by TI and close any CCS debug session using the probe.
+3. Open UniFlash and select the detected board, or create a session for **MSP430FR6047** with the **TI MSP430 USB1** connection.
+4. In **Program**, select the MSP430 `.out` or Intel HEX `.hex` image from CCS or the [source repository releases](https://github.com/ErikCopel/ThirdEarthProject/releases). Use **Load Image**, then **Verify Image**. Reset the target after verification.
+
+## GPIO wiring and communication
+
+```text
+MSP430FR6047                    ESP32-Meter                      Gateway
+P8.2 / UCA3RXD  <-------------- GPIO15 / TX
+P8.3 / UCA3TXD  --------------> GPIO16 / RX
+GND             --------------- GND
+                                SX1262  <~~~ 915 MHz LoRa ~~~>  SX1262
+```
+
+The UART uses **3.3 V logic, 115200 baud, 8N1**, with a shared signal ground. When the boards have separate power supplies, connect the UART signals and ground and keep the supply rails separate. The gateway communicates wirelessly with the meter. Fit suitable 915 MHz antennas to both radios before operating them.
+
+| Board | GPIO | Local connection |
+| --- | --- | --- |
+| ESP32-Meter | GPIO12 | Normally open registration button to GND. |
+| Gateway | GPIO12 | Normally open Wi-Fi provisioning button to GND. |
+| Gateway | GPIO42 | Provisioning LED. Connect GPIO42 through a 330 Ω resistor to the LED anode and connect the cathode to GND. |
+
+On both LilyGO T3-S3 boards, the SX1262 is wired onboard to GPIO5 (SCK), GPIO3 (MISO), GPIO6 (MOSI), GPIO7 (CS), GPIO8 (RESET), GPIO33 (DIO1), and GPIO34 (BUSY). Check the board revision and header labels before attaching external wires. See the [ESP32-Meter wiring guide](https://github.com/ErikCopel/ThirdEarthProject/tree/main/Firmware/esp32#readme) and the [gateway hardware guide](https://github.com/ErikCopel/ThirdEarthProject/tree/main/Firmware/gateway#readme).
+
+## Partial and full firmware images
+
+| Image type | Contents | Main use | Device settings |
 | --- | --- | --- | --- |
-| **Parcial** | Somente a aplicação | Atualizações via OTA em dispositivos já instalados | Preserva as demais partições; a compatibilidade das configurações depende da versão instalada |
-| **Full** | Bootloader, tabela de partições, aplicação e dados iniciais necessários | Gravação em fábrica, primeira instalação e recuperação por USB | No procedimento de fábrica abaixo, as partições são apagadas e é necessário reconfigurar o dispositivo |
+| **Partial** | Application only | OTA updates on deployed devices | Preserves other partitions. Settings compatibility depends on the installed firmware version. |
+| **Full** | Bootloader, partition table, application, and required initial data | Factory programming, first installation, and USB recovery | The factory procedure below erases all partitions. The device must be configured again. |
 
-O **firmware parcial é utilizado principalmente para updates via OTA**. Ele depende do bootloader e da tabela de partições já existentes e não deve ser gravado no endereço `0x0`. A atualização OTA deve ser executada pela rotina de atualização do dispositivo, quando suportada, usando o binário de aplicação correspondente.
+A **partial image** relies on the existing bootloader and partition table. Install it through the device's OTA update routine when supported. Flash address `0x0` is reserved for the full image in the USB procedures below.
 
-O **firmware full é utilizado principalmente para gravações em fábrica**. O procedimento deste guia apaga toda a memória flash antes de gravar a imagem completa. Isso apaga as partições e seus dados, incluindo configurações persistidas, credenciais e cadastros locais. **Após a gravação full, é necessário reconfigurar o dispositivo.**
+A **full image** overwrites the flash regions it covers. The `erase-flash` step also clears the remaining flash regions, including any stored settings, credentials, and local registrations. **Configure and register the device again after full flashing.**
 
-A imagem full sozinha sobrescreve as regiões abrangidas por ela; o comando `erase-flash` abaixo garante a limpeza de todas as partições, inclusive as que estejam fora dessas regiões.
+## Firmware files by device
 
-## Arquivos de cada dispositivo
-
-| Dispositivo | Firmware parcial — aplicação | Firmware full — gravação em fábrica |
+| Device | Partial image for OTA | Full image for USB flashing |
 | --- | --- | --- |
 | Gateway | `gateway-firmware.bin` | `gateway-firmware-full.bin` |
-| Medidor ESP32 | `esp32-meter-firmware.bin` | `esp32-meter-firmware-full.bin` |
+| ESP32-Meter | `esp32-meter-firmware.bin` | `esp32-meter-firmware-full.bin` |
 
-Use sempre o arquivo correspondente ao dispositivo. Os comandos abaixo são para placas **ESP32-S3** compatíveis com o projeto. A disponibilidade do binário parcial não significa que a versão instalada no dispositivo tenha suporte a OTA.
+Use the image for your device. The USB commands below apply to project-compatible **ESP32-S3** boards. Check whether the device's installed firmware version supports OTA before attempting an OTA update.
 
-## Preparar a gravação por USB
+## Prepare for USB flashing
 
-Instale o esptool 5 em um ambiente virtual ou use o ambiente Python do ESP-IDF que já tenha essa versão:
+Install esptool 5 in a virtual environment with Python 3.10 or later or use an ESP-IDF Python environment that already has esptool 5.
 
 ```sh
 python3 -m venv .venv
@@ -34,36 +80,36 @@ source .venv/bin/activate
 python -m pip install 'esptool>=5,<6'
 ```
 
-No Windows, ative o ambiente com `.venv\Scripts\activate` no Prompt de Comando ou `.venv\Scripts\Activate.ps1` no PowerShell.
+On Windows, activate the environment with `.venv\Scripts\activate.bat` in Command Prompt or `.venv\Scripts\Activate.ps1` in PowerShell.
 
-Conecte o dispositivo com um cabo USB de dados e feche qualquer monitor serial. No macOS, liste as portas:
+Connect the device with a USB data cable and close any serial monitor. On macOS, list the serial ports.
 
 ```sh
 ls /dev/cu.*
 ```
 
-Substitua `/dev/cu.usbmodemXXXX` nos comandos pela porta real: por exemplo, `/dev/ttyACM0` ou `/dev/ttyUSB0` no Linux e `COM5` no Windows. Execute os comandos na pasta que contém os binários.
+Replace `/dev/cu.usbmodemXXXX` in the commands with the actual port. Typical examples are `/dev/ttyACM0` or `/dev/ttyUSB0` on Linux and `COM5` on Windows. Run the commands in the directory containing the firmware images.
 
-## Gravação full do gateway
+## Flash the full gateway image
 
-**Este procedimento apaga todas as partições e configurações do gateway.**
+**This procedure erases all gateway partitions and settings.**
 
 ```sh
 python -m esptool --chip esp32s3 --port /dev/cu.usbmodemXXXX erase-flash
 python -m esptool --chip esp32s3 --port /dev/cu.usbmodemXXXX write-flash 0x0 gateway-firmware-full.bin
 ```
 
-## Gravação full do medidor ESP32
+## Flash the full ESP32-Meter image
 
-**Este procedimento apaga todas as partições e configurações do medidor.**
+**This procedure erases all meter partitions and settings.**
 
 ```sh
 python -m esptool --chip esp32s3 --port /dev/cu.usbmodemXXXX erase-flash
 python -m esptool --chip esp32s3 --port /dev/cu.usbmodemXXXX write-flash 0x0 esp32-meter-firmware-full.bin
 ```
 
-## Finalizar e reconfigurar
+## Restart and reconfigure
 
-Aguarde a conclusão da gravação e da verificação. Pressione **RESET**, se necessário, e realize novamente a configuração e o cadastro exigidos pelo firmware do dispositivo, incluindo a conexão Wi-Fi no gateway quando aplicável.
+Wait for flashing and verification to finish. Press **RESET** if needed, then repeat any setup and registration required by the firmware, including gateway Wi-Fi provisioning where applicable.
 
-Se a ferramenta não conseguir conectar, segure **BOOT**, pressione e solte **RESET** e depois solte **BOOT**. Confira a porta novamente e repita o comando. Se o dispositivo reiniciar após o apagamento, entre novamente no modo de download antes de gravar a imagem full.
+If esptool cannot connect, hold **BOOT**, press and release **RESET**, then release **BOOT**. Check the serial port again and retry the command. If the device restarts after erasing, enter download mode again before writing the full image.
