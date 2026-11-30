@@ -32,13 +32,8 @@ This repository distributes USB flashing images and over-the-air (OTA) updates f
 
 ## GPIO wiring and communication
 
-```text
-MSP430FR6047                    ESP32-Meter                      Gateway
-P8.2 / UCA3RXD  <-------------- GPIO15 / TX
-P8.3 / UCA3TXD  --------------> GPIO16 / RX
-GND             --------------- GND
-                                SX1262  <~~~ 915 MHz LoRa ~~~>  SX1262
-```
+[Open the wiring diagram](doc/esp32-meter-wiring.svg)
+[Open the wiring diagram](doc/gateway-wiring.svg)
 
 The UART uses **3.3 V logic, 115200 baud, 8N1**, with a shared signal ground. When the boards have separate power supplies, connect the UART signals and ground and keep the supply rails separate. The gateway communicates wirelessly with the meter. Fit suitable 915 MHz antennas to both radios before operating them.
 

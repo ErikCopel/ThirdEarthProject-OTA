@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="740" viewBox="0 0 1200 740" role="img" aria-labelledby="title desc">
+<title id="title">ESP32-meter to MSP430 UART wiring and registration button</title>
+<desc id="desc">ESP32 GPIO15 TX connects to MSP430 P8.2 RX. MSP430 P8.3 TX connects to ESP32 GPIO16 RX. Both grounds are connected. A normally open registration button connects ESP32 GPIO12 to ground. Each board is powered separately; no power rail is connected between boards.</desc>
+<defs>
+ <marker id="orangeArrow" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8" fill="none" stroke="#c05b10" stroke-width="1.5"/></marker>
+ <marker id="blueArrow" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8" fill="none" stroke="#1568af" stroke-width="1.5"/></marker>
+</defs>
+<rect width="1200" height="740" fill="#f4f7fb"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#142b45">
+ <text x="60" y="62" font-size="30" font-weight="700">ESP32-meter · UART wiring</text>
+ <text x="60" y="96" font-size="18" fill="#476079">3.3 V logic · 115200 baud · 8N1 · no hardware flow control</text>
+ <rect x="70" y="210" width="350" height="350" rx="18" fill="#fff" stroke="#396387" stroke-width="2"/>
+ <rect x="820" y="210" width="310" height="270" rx="18" fill="#fff" stroke="#396387" stroke-width="2"/>
+ <text x="96" y="245" font-size="21" font-weight="700">LILYGO T3-S3 / SX1262</text>
+ <text x="96" y="275" font-size="16" fill="#476079">esp32-meter firmware</text>
+ <text x="850" y="246" font-size="23" font-weight="700">MSP430FR6047</text>
+ <text x="850" y="275" font-size="16" fill="#476079">eUSCI_A3 UART</text>
+ <text x="395" y="308" text-anchor="end" font-size="18">GPIO15 · TX</text>
+ <text x="845" y="308" font-size="18">P8.2 · RX</text>
+ <text x="395" y="367" text-anchor="end" font-size="18">GPIO16 · RX</text>
+ <text x="845" y="367" font-size="18">P8.3 · TX</text>
+ <text x="395" y="427" text-anchor="end" font-size="18">GND</text>
+ <text x="845" y="427" font-size="18">GND</text>
+ <text x="395" y="495" text-anchor="end" font-size="18">GPIO12</text>
+ <text x="96" y="525" font-size="15" fill="#476079">Internal pull-up enabled on GPIO12</text>
+ <path d="M420 302 H820" fill="none" stroke="#c05b10" stroke-width="3" marker-end="url(#orangeArrow)"/>
+ <path d="M820 360 H420" fill="none" stroke="#1568af" stroke-width="3" marker-end="url(#blueArrow)"/>
+ <text x="620" y="289" text-anchor="middle" font-size="16" fill="#9e4a0b">GET_DATA</text>
+ <text x="620" y="347" text-anchor="middle" font-size="16" fill="#1568af">liters:0,pulses:0,battery:0 + LF</text>
+ <path d="M420 420 H820 M740 420 V490 H650 M420 490 H570" fill="none" stroke="#283c50" stroke-width="3"/>
+ <circle cx="740" cy="420" r="5" fill="#283c50"/>
+ <circle cx="570" cy="490" r="5" fill="#fff" stroke="#283c50" stroke-width="2"/>
+ <circle cx="650" cy="490" r="5" fill="#fff" stroke="#283c50" stroke-width="2"/>
+ <path d="M570 490 L641 465 M610 448 V457" fill="none" stroke="#283c50" stroke-width="3"/>
+ <text x="620" y="535" text-anchor="middle" font-size="17" font-weight="700">Normally open button</text>
+ <text x="620" y="561" text-anchor="middle" font-size="16" fill="#476079">Hold 5 seconds to register</text>
+ <path d="M245 166 V210 M975 166 V210" fill="none" stroke="#70869a" stroke-width="2"/>
+ <text x="245" y="146" text-anchor="middle" font-size="17">USB-C power + serial monitor</text>
+ <text x="975" y="146" text-anchor="middle" font-size="17">Board's own power / debugger</text>
+ <rect x="70" y="600" width="1060" height="95" rx="12" fill="#e6eef6"/>
+ <text x="94" y="630" font-size="17" font-weight="700">Separate supplies, shared signal ground</text>
+ <text x="94" y="655" font-size="16">Do not join 5 V / 3V3 rails when boards are powered independently. Never apply 5 V to UART/GPIO.</text>
+ <text x="94" y="680" font-size="16">SX1262 and OLED are onboard. Gateway communication is wireless over LoRa; no gateway data wire.</text>
+</g>
+</svg>

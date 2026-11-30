@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="740" viewBox="0 0 1200 740" role="img" aria-labelledby="title desc">
+<title id="title">ThirdEarth gateway provisioning button and LED wiring</title>
+<desc id="desc">Power the LILYGO T3-S3 gateway through USB-C. Connect a normally open button between GPIO12 and ground. Connect GPIO42 through a 330 ohm resistor to the LED anode, and connect its cathode to ground. The SX1262 radio is onboard and communicates wirelessly with the meter.</desc>
+<rect width="1200" height="740" fill="#f4f7fb"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#142b45">
+ <text x="60" y="62" font-size="30" font-weight="700">Gateway · external connections</text>
+ <text x="60" y="96" font-size="18" fill="#476079">LILYGO T3-S3 / SX1262 · 3.3 V GPIO logic · continuous USB power</text>
+ <rect x="70" y="210" width="360" height="400" rx="18" fill="#fff" stroke="#396387" stroke-width="2"/>
+ <text x="96" y="250" font-size="23" font-weight="700">ThirdEarth Gateway</text>
+ <text x="96" y="280" font-size="16" fill="#476079">ESP32-S3 + onboard SX1262</text>
+ <text x="405" y="318" text-anchor="end" font-size="18">GPIO12</text>
+ <text x="96" y="350" font-size="15" fill="#476079">Internal pull-up enabled</text>
+ <text x="96" y="374" font-size="15" fill="#476079">Released = 1 · pressed = 0</text>
+ <text x="405" y="458" text-anchor="end" font-size="18">GPIO42</text>
+ <text x="96" y="490" font-size="15" fill="#476079">Provisioning LED · active HIGH</text>
+ <text x="96" y="535" font-size="15" fill="#476079">LoRa + Wi-Fi: wireless connections</text>
+ <text x="405" y="588" text-anchor="end" font-size="18">GND</text>
+ <path d="M250 167 V210" stroke="#70869a" stroke-width="2" fill="none"/>
+ <text x="250" y="145" text-anchor="middle" font-size="18">USB-C power + serial monitor</text>
+ <text x="820" y="171" text-anchor="middle" font-size="17" fill="#476079">915 MHz antenna on the board's RF connector</text>
+ <path d="M430 310 H570 M650 310 H1040 V580 H430" fill="none" stroke="#283c50" stroke-width="3"/>
+ <circle cx="570" cy="310" r="5" fill="#fff" stroke="#283c50" stroke-width="2"/>
+ <circle cx="650" cy="310" r="5" fill="#fff" stroke="#283c50" stroke-width="2"/>
+ <path d="M570 310 L641 285 M610 266 V275" fill="none" stroke="#283c50" stroke-width="3"/>
+ <text x="790" y="255" text-anchor="middle" font-size="18" font-weight="700">Normally open provisioning button</text>
+ <text x="790" y="351" text-anchor="middle" font-size="16" fill="#476079">Press to connect GPIO12 to GND</text>
+ <path d="M430 450 H510 M610 450 H680 M715 450 H1040" fill="none" stroke="#c05b10" stroke-width="3"/>
+ <path d="M510 450 L520 440 L536 460 L552 440 L568 460 L584 440 L600 460 L610 450" fill="none" stroke="#c05b10" stroke-width="3"/>
+ <path d="M680 432 L710 450 L680 468 Z M715 430 V470" fill="none" stroke="#c05b10" stroke-width="3"/>
+ <path d="M706 420 L725 401 M715 421 L734 402 M717 402 L725 401 L724 409 M726 403 L734 402 L733 410" fill="none" stroke="#c05b10" stroke-width="2"/>
+ <text x="560" y="414" text-anchor="middle" font-size="18" font-weight="700">330 Ω</text>
+ <text x="700" y="390" text-anchor="middle" font-size="18" font-weight="700">LED</text>
+ <text x="665" y="498" text-anchor="middle" font-size="16">Anode (+)</text>
+ <text x="773" y="498" text-anchor="middle" font-size="16">Cathode (−)</text>
+ <circle cx="1040" cy="450" r="5" fill="#283c50"/>
+ <path d="M1040 580 V597 M1022 597 H1058 M1028 605 H1052 M1035 613 H1045" fill="none" stroke="#283c50" stroke-width="3"/>
+ <rect x="70" y="640" width="1060" height="65" rx="12" fill="#e6eef6"/>
+ <text x="94" y="667" font-size="16">Use the series resistor. Never apply 5 V to GPIO12/GPIO42. Button and LED share the gateway GND.</text>
+ <text x="94" y="692" font-size="16">No UART wire to the MSP430 or meter: the gateway receives readings over LoRa.</text>
+</g>
+</svg>
